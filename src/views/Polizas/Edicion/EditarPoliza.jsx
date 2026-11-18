@@ -27,7 +27,6 @@ import { getAnalistaByFreelance } from "../../../services/Users/getAnalistaByFre
 import { ModalOneroso } from "../../../components/ModalBOneroso/ModalOneroso";
 import { getTecnicos } from "../../../services/Users/getTecnicoEmisores";
 import { getDirectores } from "../../../services/Users/getDirectores";
-import { getGerentes } from "../../../services/Users/getGerentes";
 import { getAsistentes } from "../../../services/Users/getAsistentes";
 import { getUnidadesNegocio } from "../../../services/Polizas/getUnidadNegocio";
 import { getOtrosConceptos } from "../../../services/Polizas/getOtrosConceptos";
@@ -329,7 +328,6 @@ export const EditarPoliza = ({ setLoading, loading }) => {
   const [asistentes, setAsistentes] = useState([]);
   // const [coordinadores, setCoordinadores] = useState([]);
   const [directoresComerciales, setDirectoresComerciales] = useState([]);
-  const [gerentes, setGerentes] = useState([]);
   const [asesoresGanadores, setAsesoresGanadores] = useState([]);
   const [asesores10, setAsesores10] = useState([]);
 
@@ -643,7 +641,6 @@ export const EditarPoliza = ({ setLoading, loading }) => {
   const handlerLoadDirectoresComerciales = async () => {
     const directores = await getDirectores();
     setDirectoresComerciales(directores);
-    setGerentes(await getGerentes());
   };
 
   const handlerLoadAsistentes = async () => {
@@ -2057,9 +2054,8 @@ export const EditarPoliza = ({ setLoading, loading }) => {
       {/* Seccion 6 Gestion Comercial */}
       <section className="grid grid-cols-1 md:grid-cols-2 w-full">
         <GeneralBox titulo="Gestión Comercial">
-          <div className="flex flex-col gap-6 w-full">
-            <div className="flex flex-row gap-4">
-              <div className="flex flex-col w-1/3">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-6 w-full">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="tecnicoemisor">Técnico Emisor</label>
                 <Select
                   name="tecnicoemisor"
@@ -2080,7 +2076,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                 />
               </div>
 
-              <div className="flex flex-col w-1/3">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="unidadnegocio">Unidad de negocio</label>
                 <Select
                   name="unidadnegocio"
@@ -2106,7 +2102,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               {gestionComercial.unidadnegocio == "1" ||
               gestionComercial.unidadnegocio == "" ? (
                 <>
-                  <div className="flex flex-col w-1/3">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorfreelance">Asesor Freelance</label>
                     <Select
                       name="asesorfreelance"
@@ -2142,7 +2138,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               {gestionComercial.unidadnegocio != "1" &&
               gestionComercial.unidadnegocio != "" ? (
                 <>
-                  <div className="flex flex-col w-1/3">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorcomercialinterno">
                       Asesor Comercial Interno
                     </label>
@@ -2173,14 +2169,11 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               ) : (
                 ""
               )}
-            </div>
-
-            <div className="flex flex-row w-auto gap-4">
               {gestionComercial.unidadnegocio == "" ||
               gestionComercial.unidadnegocio == "1" ? (
                 <>
                   <>
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="analista">Analista Comercial</label>
                       <Select
                         name="analista"
@@ -2205,7 +2198,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                         isClearable
                       />
                     </div>
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="asistente">Asistente Comercial</label>
                       <Select
                         options={asistentes}
@@ -2231,7 +2224,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                       />
                     </div>
 
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="directorcomercial">
                         Director Comercial
                       </label>
@@ -2265,7 +2258,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               )}
               {gestionComercial.unidadnegocio == "3" ? (
                 <>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesor10">Asesor 10</label>
                     <Select
                       name="asesor10"
@@ -2291,7 +2284,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                     />
                   </div>
 
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="coordinadortecnico">
                       Coordinador Técnico
                     </label>
@@ -2322,7 +2315,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               )}
               {gestionComercial.unidadnegocio == "4" ? (
                 <>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorganador">Asesor Ganador</label>
                     <Select
                       name="asesorganador"
@@ -2347,7 +2340,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                       isClearable
                     />
                   </div>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="coordinadortecnico">
                       Coordinador Técnico
                     </label>
@@ -2376,12 +2369,9 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               ) : (
                 ""
               )}
-            </div>
-          </div>
-          <div className="flex flex-row gap-4 mt-2">
             {gestionComercial.unidadnegocio != "3" &&
             gestionComercial.unidadnegocio != "4" ? (
-              <div className="flex flex-col w-[165px]">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="coordinadortecnico">
                   Coordinador Tecnico
                 </label>
@@ -2407,25 +2397,6 @@ export const EditarPoliza = ({ setLoading, loading }) => {
             ) : (
               ""
             )}
-            <div className="flex flex-col w-[165px]">
-              <label htmlFor="gerentegeneral">Gerente General</label>
-              <Select
-                name="gerentegeneral"
-                id="gerentegeneral"
-                options={gerentes}
-                placeholder=""
-                styles={customStyles}
-                value={gerentes.find(
-                  (opt) => opt.value === gestionComercial.gerentegeneral
-                ) || ""}
-                onChange={(selectedOption, meta) => {
-                  const value = selectedOption ? selectedOption.value : "";
-                  handleGestionComercialChange({
-                    target: { name: meta.name, value },
-                  });
-                }}
-              />
-            </div>
           </div>
 
           <div className="flex flex-col gap-1 w-full mt-[96px]">

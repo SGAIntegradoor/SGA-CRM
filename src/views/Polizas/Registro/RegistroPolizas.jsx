@@ -370,7 +370,6 @@ export const Polizas = ({ setLoading, loading }) => {
   const [asistentes, setAsistentes] = useState([]);
   const [coordinadores, setCoordinadores] = useState([]);
   const [directoresComerciales, setDirectoresComerciales] = useState([]);
-  const [gerentes, setGerentes] = useState([]);
   const [asesoresGanadores, setAsesoresGanadores] = useState([]);
   const [asesores10, setAsesores10] = useState([]);
 
@@ -890,10 +889,10 @@ export const Polizas = ({ setLoading, loading }) => {
     setDirectoresComerciales(directores);
   };
 
-  // El gerente va en todas las pólizas: queda preseleccionado desde que carga el catálogo
+  // El gerente va en todas las pólizas sin mostrarse en Gestión Comercial:
+  // se toma del catálogo al cargar y se envía con cada registro
   const handlerLoadGerentes = async () => {
     const lista = await getGerentes();
-    setGerentes(lista);
     setGestionComercial((prev) => ({
       ...prev,
       gerentegeneral: prev.gerentegeneral || lista[0]?.value || "",
@@ -1402,10 +1401,18 @@ export const Polizas = ({ setLoading, loading }) => {
 
     // Valida los campos de la gestion comercial en condicion de la unidad de negocio seleccionada en el estado gestion comercial
     if (gestionComercial.unidadnegocio !== "") {
+      // El gerente no se ve en pantalla: si el catálogo no cargó, no hay campo que el usuario pueda llenar
+      if (!gestionComercial.gerentegeneral) {
+        Swal.fire({
+          icon: "warning",
+          title: "Gerente General no disponible",
+          text: "No se pudo cargar el Gerente General que se asigna a la póliza. Recargue la página e intente de nuevo.",
+        });
+        return;
+      }
       let fieldsToCheck = {
         1: {
           tecnicoemisor: "Técnico Emisor",
-          gerentegeneral: "Gerente General",
           coordinadortecnico: "Coordinador Técnico",
           analista: "Analista",
           asesorfreelance: "Asesor Freelance",
@@ -1414,20 +1421,17 @@ export const Polizas = ({ setLoading, loading }) => {
         },
         2: {
           tecnicoemisor: "Técnico Emisor",
-          gerentegeneral: "Gerente General",
           coordinadortecnico: "Coordinador Técnico",
           asesorcomercialinterno: "Asesor Comercial Interno",
         },
         3: {
           tecnicoemisor: "Técnico Emisor",
-          gerentegeneral: "Gerente General",
           coordinadortecnico: "Coordinador Técnico",
           asesorcomercialinterno: "Asesor Comercial Interno",
           asesor10: "Asesor 10",
         },
         4: {
           tecnicoemisor: "Técnico Emisor",
-          gerentegeneral: "Gerente General",
           coordinadortecnico: "Coordinador Técnico",
           asesorcomercialinterno: "Asesor Comercial Interno",
           asesorganador: "Asesor Ganador",
@@ -2387,9 +2391,8 @@ export const Polizas = ({ setLoading, loading }) => {
       {/* Seccion 6 Gestion Comercial */}
       <section className="grid grid-cols-1 md:grid-cols-2 w-full">
         <GeneralBox titulo="Gestión Comercial">
-          <div className="flex flex-col gap-6 w-full">
-            <div className="flex flex-row gap-4">
-              <div className="flex flex-col w-1/3">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-6 w-full">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="tecnicoemisor">Técnico Emisor</label>
                 <Select
                   name="tecnicoemisor"
@@ -2410,7 +2413,7 @@ export const Polizas = ({ setLoading, loading }) => {
                 />
               </div>
 
-              <div className="flex flex-col w-1/3">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="unidadnegocio">Unidad de negocio</label>
                 <Select
                   name="unidadnegocio"
@@ -2436,7 +2439,7 @@ export const Polizas = ({ setLoading, loading }) => {
               {gestionComercial.unidadnegocio == "1" ||
               gestionComercial.unidadnegocio == "" ? (
                 <>
-                  <div className="flex flex-col w-1/3">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorfreelance">Asesor Freelance</label>
                     <Select
                       name="asesorfreelance"
@@ -2472,7 +2475,7 @@ export const Polizas = ({ setLoading, loading }) => {
               {gestionComercial.unidadnegocio != "1" &&
               gestionComercial.unidadnegocio != "" ? (
                 <>
-                  <div className="flex flex-col w-1/3">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorcomercialinterno">
                       Asesor Comercial Interno
                     </label>
@@ -2503,14 +2506,11 @@ export const Polizas = ({ setLoading, loading }) => {
               ) : (
                 ""
               )}
-            </div>
-
-            <div className="flex flex-row w-auto gap-4">
               {gestionComercial.unidadnegocio == "" ||
               gestionComercial.unidadnegocio == "1" ? (
                 <>
                   <>
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="analista">Analista Comercial</label>
                       <Select
                         name="analista"
@@ -2535,7 +2535,7 @@ export const Polizas = ({ setLoading, loading }) => {
                         isClearable
                       />
                     </div>
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="asistente">Asistente Comercial</label>
                       <Select
                         options={asistentes || []}
@@ -2561,7 +2561,7 @@ export const Polizas = ({ setLoading, loading }) => {
                       />
                     </div>
 
-                    <div className="flex flex-col w-1/3">
+                    <div className="flex flex-col justify-end min-w-0">
                       <label htmlFor="directorcomercial">
                         Director Comercial
                       </label>
@@ -2595,7 +2595,7 @@ export const Polizas = ({ setLoading, loading }) => {
               )}
               {gestionComercial.unidadnegocio == "3" ? (
                 <>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesor10">Asesor 10</label>
                     <Select
                       name="asesor10"
@@ -2619,7 +2619,7 @@ export const Polizas = ({ setLoading, loading }) => {
                     />
                   </div>
 
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="coordinadortecnico">
                       Coordinador Técnico
                     </label>
@@ -2650,7 +2650,7 @@ export const Polizas = ({ setLoading, loading }) => {
               )}
               {gestionComercial.unidadnegocio == "4" ? (
                 <>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="asesorganador">Asesor Ganador</label>
                     <Select
                       name="asesorganador"
@@ -2673,7 +2673,7 @@ export const Polizas = ({ setLoading, loading }) => {
                       isClearable
                     />
                   </div>
-                  <div className="flex flex-col w-[165px]">
+                  <div className="flex flex-col justify-end min-w-0">
                     <label htmlFor="coordinadortecnico">
                       Coordinador Técnico
                     </label>
@@ -2702,12 +2702,9 @@ export const Polizas = ({ setLoading, loading }) => {
               ) : (
                 ""
               )}
-            </div>
-          </div>
-          <div className="flex flex-row gap-4 mt-2">
             {gestionComercial.unidadnegocio != "3" &&
             gestionComercial.unidadnegocio != "4" ? (
-              <div className="flex flex-col w-[165px]">
+              <div className="flex flex-col justify-end min-w-0">
                 <label htmlFor="coordinadortecnico">
                   Coordinador Tecnico
                 </label>
@@ -2732,25 +2729,6 @@ export const Polizas = ({ setLoading, loading }) => {
             ) : (
               ""
             )}
-            <div className="flex flex-col w-[165px]">
-              <label htmlFor="gerentegeneral">Gerente General</label>
-              <Select
-                name="gerentegeneral"
-                id="gerentegeneral"
-                options={gerentes}
-                placeholder=""
-                styles={customStyles}
-                value={gerentes.find(
-                  (opt) => opt.value === gestionComercial.gerentegeneral
-                ) || ""}
-                onChange={(selectedOption, meta) => {
-                  const value = selectedOption ? selectedOption.value : "";
-                  handleGestionComercialChange({
-                    target: { name: meta.name, value },
-                  });
-                }}
-              />
-            </div>
           </div>
 
           <div className="flex flex-col gap-1 w-full mt-[96px]">
