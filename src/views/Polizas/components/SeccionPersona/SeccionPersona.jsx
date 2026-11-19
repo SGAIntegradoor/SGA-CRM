@@ -13,7 +13,8 @@ const ORDEN_ROLES = ["Tomador", "Asegurado", "Beneficiario"];
  *               numeroIdentificacion, nombre, nombres, apellidos, token,
  *               abierta, foco } }
  * `token` cambia cada vez que se crea para volver a consultar.
- * `documentosGuardados`: guardados desde esta vista, ya no se pueden editar.
+ * `documentosGuardados`: guardados desde esta vista. Un cliente guardado se
+ * puede volver a editar; el beneficiario no.
  */
 export const SeccionPersona = ({
   secciones,

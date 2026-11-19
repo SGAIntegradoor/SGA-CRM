@@ -1577,7 +1577,9 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         userData={userData}
         setIsLoading={setLoading}
         from={"polizas"}
-        soloLectura
+        identidadBloqueada
+        setDatosUsuarios={setDatosUsuarios}
+        searchMethod="Tomador"
         idClienteIntegradoor={idClienteIntegradoor}
         setIdClienteIntegradoor={setIdClienteIntegradoor}
         documentoTemp={documentoTemp}

@@ -1156,7 +1156,7 @@ export const Polizas = ({ setLoading, loading }) => {
     }
   };
 
-  // Guardada: no desaparece, se contrae y ya no se puede editar
+  // Guardada: no desaparece y se contrae (el cliente se puede volver a editar)
   const marcarGuardada = (rol, documento) => {
     setDocumentosGuardados((prev) =>
       prev.includes(documento) ? prev : [...prev, documento]
