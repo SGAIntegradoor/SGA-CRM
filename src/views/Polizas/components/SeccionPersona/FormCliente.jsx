@@ -96,7 +96,6 @@ const dirSinDatos = (d) => !d.direccion.trim() && !d.departamento && !d.ciudad;
 
 export const FormCliente = ({
   seccion,
-  cerrado,
   onClose,
   onCambiarModo,
   onCambiarAbierta,
@@ -141,7 +140,7 @@ export const FormCliente = ({
   const esNuevo = estado === "nuevo";
   const puedeEditar = useMemo(puedeEditarClientes, []);
   const soloLectura =
-    estado === "existente" && (modo === "ver" || cerrado || !puedeEditar);
+    estado === "existente" && (modo === "ver" || !puedeEditar);
   const bloqueado = soloLectura || estado === "consultando" || guardando;
   // Un cliente existente no cambia de identidad desde aquí
   const identidadBloqueada = bloqueado || estado === "existente";
@@ -439,7 +438,7 @@ export const FormCliente = ({
       return;
     }
 
-    // La sección queda contraída y ya no se puede editar desde esta vista
+    // La sección queda contraída; con Editar se puede volver a modificar
     const cerrarTrasGuardar = () => {
       // La card trabaja el NIT sin dígito de verificación
       const documentoCard = tipoDocumento === "2" ? nitBase : documento;
@@ -537,7 +536,7 @@ export const FormCliente = ({
     ) : soloLectura ? (
       <>
         <BtnCancelar onClick={onClose}>Cerrar</BtnCancelar>
-        {!cerrado && puedeEditar && (
+        {puedeEditar && (
           <BtnGuardar onClick={() => onCambiarModo("editar")}>Editar</BtnGuardar>
         )}
       </>
@@ -586,13 +585,6 @@ export const FormCliente = ({
 
       {(estado === "nuevo" || estado === "existente") && (
         <>
-          {cerrado && (
-            <Bloque className="rounded-lg bg-lime-50 px-4 py-2.5 text-sm text-lime-700">
-              Cliente guardado. Sus datos ya no se pueden editar desde el
-              registro de pólizas.
-            </Bloque>
-          )}
-
           {esNuevo && (
             <Bloque className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#e8f0fb] px-4 py-2.5">
               <AnimatePresence mode="wait">

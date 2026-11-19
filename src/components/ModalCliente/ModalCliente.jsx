@@ -47,6 +47,8 @@ const ModalCliente = ({
   documentoInicial = null,
   // Un cliente ya registrado solo se ve, aunque el usuario pueda modificar clientes
   soloLectura = false,
+  // Un cliente ya registrado no cambia tipo ni número de documento (las pólizas lo guardan)
+  identidadBloqueada = false,
 }) => {
   const {
     selectedClientId,
@@ -544,6 +546,28 @@ const ModalCliente = ({
 
   const soloConsulta =
     Boolean(selectedClientId) && (soloLectura || !puedeEditarClientes());
+  const documentoBloqueado =
+    Boolean(selectedClientId) && (identidadBloqueada || soloConsulta);
+
+  // El nombre editado se refleja en las cards que tienen este mismo documento
+  const sincronizarNombreEnCards = () => {
+    if (setDatosUsuarios == null) return;
+    const nombreCompleto =
+      tipoDocumento === "2" && razonSocial.trim()
+        ? razonSocial.trim()
+        : `${nombre} ${apellido}`.trim();
+    const docs = [String(documento).trim(), String(nitBase).trim()].filter(Boolean);
+    setDatosUsuarios((prev) => {
+      const next = { ...prev };
+      Object.keys(prev).forEach((rol) => {
+        const doc = String(prev[rol]?.numeroIdentificacion ?? "").trim();
+        if (doc && docs.includes(doc)) {
+          next[rol] = { ...prev[rol], nombre: nombreCompleto };
+        }
+      });
+      return next;
+    });
+  };
 
   const handleChangeTypeDocument = (e) => {
     setTipoDocumento(e.target.value);
@@ -659,6 +683,7 @@ const ModalCliente = ({
       if (selectedClientId) {
         const response = await updateClient(selectedClientId, body, "x");
         if (clienteActualizado(response)) {
+          sincronizarNombreEnCards();
           Swal.fire({
             icon: "success",
             title: "Éxito",
@@ -904,6 +929,7 @@ const ModalCliente = ({
               className="w-[200px] h-[40.8px] border border-gray-300 rounded-sm pr-6 pl-2 text-sm"
               value={tipoDocumento}
               onChange={handleChangeTypeDocument}
+              disabled={documentoBloqueado}
             >
               <option value="">Seleccione una opción</option>
               <option value="1">CC</option>
@@ -924,6 +950,7 @@ const ModalCliente = ({
                   id="documento-nit"
                   value={nitBase}
                   onChange={handleNitBaseChange}
+                  disabled={documentoBloqueado}
                   placeholder="NIT"
                   className="peer flex-1 border-b-2 border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 pl-2 pb-2"
                 />
@@ -934,6 +961,7 @@ const ModalCliente = ({
                   id="documento-dv"
                   value={nitDV}
                   onChange={handleNitDVChange}
+                  disabled={documentoBloqueado}
                   placeholder="DV"
                   className="w-10 border-b-2 border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 pb-2 text-center"
                 />
@@ -949,6 +977,7 @@ const ModalCliente = ({
                   const value = e.target.value.replace(/[^\d]/g, "");
                   setDocumento(value);
                 }}
+                disabled={documentoBloqueado}
                 placeholder="Identificación"
                 className="peer w-full border-b-2 border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 mt-[38px] pl-2 pb-2 pr-8"
               />
