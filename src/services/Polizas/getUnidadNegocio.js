@@ -6,6 +6,7 @@ export const getUnidadesNegocio = async (type = 1) => {
     "Freelance": 19,
     "Asesor 10": 10,
     "Asesor Ganador": 11,
+    "Asesor Principiante": 12,
   };
 
   try {

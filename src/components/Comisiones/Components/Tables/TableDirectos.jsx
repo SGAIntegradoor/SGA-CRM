@@ -50,6 +50,7 @@ export const TableDirectos = ({
       "asesor 10": "asesor_10",
       "unidad de negocio": "unidad_negocio",
       "asesor ganador": "asesor_ganador",
+      "asesor principiante": "asesor_principiante",
       "asesor freelance": "asesor_freelance",
       "tipo expedición": "tipo_expedicion",
       "inicio vigencia": "inicio_vigencia",
@@ -123,6 +124,7 @@ export const TableDirectos = ({
     2: "Negocio Directo",
     3: "Asesor 10",
     4: "Asesor Ganador",
+    5: "Asesor Principiante",
   }
 
   const renderCell = (row, header, rowIndex) => {

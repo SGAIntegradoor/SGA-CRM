@@ -194,6 +194,7 @@ export const getPolizas = async (dataFilters) => {
       "freelance":      ["freelance", "asesor freelance"],
       "asesor 10":      ["asesor 10"],
       "asesor ganador": ["asesor ganador"],
+      "asesor principiante": ["asesor principiante"],
     };
     const unidadNorm = unidadNegocioNombre ? norm(unidadNegocioNombre) : null;
     const unidadAliases = unidadNorm
@@ -315,6 +316,7 @@ export const getPolizas = async (dataFilters) => {
           2: "Directo",
           3: "Asesor 10",
           4: "Asesor Ganador",
+          5: "Asesor Principiante",
         }[Number(p.unidad_negocio_poliza)] || null;
 
         const { pctStr, pctNum, pctFrac } = selectComision(
@@ -395,6 +397,7 @@ export const getPolizas = async (dataFilters) => {
         2: "Directo",
         3: "Asesor 10",
         4: "Asesor Ganador",
+        5: "Asesor Principiante",
       };
       const unidadNegocioNombre =
         unidadNegocioMap[Number(poliza.unidad_negocio_poliza)] || null;
@@ -467,6 +470,7 @@ export const getPolizas = async (dataFilters) => {
         2: "Directo",
         3: "Asesor 10",
         4: "Asesor Ganador",
+        5: "Asesor Principiante",
       };
 
       const financieras = {
@@ -551,6 +555,7 @@ export const getPolizas = async (dataFilters) => {
         asesor_freelance: nombreFreelance,
         asesor_10: poliza.asesor_10 || "N/A",
         asesor_ganador: poliza.asesor_ganador || "N/A",
+        asesor_principiante: poliza.asesor_principiante || "N/A",
         gerente_general: poliza.nombre_gerente_general?.trim() || "N/A",
 
         prima_sin_iva_asistencia: formatCOP(base),

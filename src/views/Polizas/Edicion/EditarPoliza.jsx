@@ -45,6 +45,7 @@ import { getCoordinadores } from "../../../services/Users/getCoordinadores";
 import { getFinancieras } from "../../../services/Polizas/getFinancieras";
 import { getAsesores10 } from "../../../services/Users/getAsesores10";
 import { getAsesoresGanadores } from "../../../services/Users/getAsesoresGanadores";
+import { getAsesoresPrincipiantes } from "../../../services/Users/getAsesoresPrincipiantes";
 import { getAsesoresSGA } from "../../../services/Users/getAsesoresSGA";
 import { getQuotesFinancieras } from "../../../services/Polizas/getQuotesFinancieras";
 import { KEEP_LOCKED, useSubmitGuard } from "../../../hooks/useSubmitGuard";
@@ -329,6 +330,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
   // const [coordinadores, setCoordinadores] = useState([]);
   const [directoresComerciales, setDirectoresComerciales] = useState([]);
   const [asesoresGanadores, setAsesoresGanadores] = useState([]);
+  const [asesoresPrincipiantes, setAsesoresPrincipiantes] = useState([]);
   const [asesores10, setAsesores10] = useState([]);
 
   const [gestionComercial, setGestionComercial] = useState({
@@ -337,6 +339,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
     asesorcomercialinterno: "",
     asesorfreelance: "",
     asesorganador: "",
+    asesorprincipiante: "",
     asesor10: "",
     directorcomercial: "",
     gerentegeneral: "",
@@ -349,7 +352,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
   const handleGestionComercialChange = (e) => {
     const { name, value } = e.target;
 
-    if (name == "unidadnegocio" && value == "4") {
+    if (name == "unidadnegocio" && (value == "4" || value == "5")) {
       setGestionComercial((prev) => ({
         ...prev,
         unidadnegocio: value,
@@ -357,6 +360,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         asesorcomercialinterno: "",
         asesor10: "",
         asesorganador: "",
+        asesorprincipiante: "",
         coordinadortecnico: "",
         directorcomercial: "",
         asistente: "",
@@ -373,6 +377,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         asesorcomercialinterno: "",
         asesor10: "",
         asesorganador: "",
+        asesorprincipiante: "",
         coordinadortecnico: "",
         directorcomercial: "",
         asistente: "",
@@ -389,6 +394,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         asesorcomercialinterno: "",
         asesor10: "",
         asesorganador: "",
+        asesorprincipiante: "",
         coordinadortecnico: "",
         directorcomercial: "",
         asistente: "",
@@ -405,6 +411,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         asesorcomercialinterno: "",
         asesor10: "",
         asesorganador: "",
+        asesorprincipiante: "",
         coordinadortecnico: "",
         directorcomercial: "",
         asistente: "",
@@ -932,6 +939,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               data.gestionComercial.asesorcomercialinterno || "",
             asesor10: data.gestionComercial.asesor10 || "",
             asesorganador: data.gestionComercial.asesorganador || "",
+            asesorprincipiante: data.gestionComercial.asesorprincipiante || "",
             directorcomercial: data.gestionComercial.directorcomercial || "",
             gerentegeneral: data.gestionComercial.gerentegeneral || "",
             asistente: data.gestionComercial.asistente || "",
@@ -1045,6 +1053,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
               data.gestionComercial.asesorcomercialinterno || "",
             asesor10: data.gestionComercial.asesor10 || "",
             asesorganador: data.gestionComercial.asesorganador || "",
+            asesorprincipiante: data.gestionComercial.asesorprincipiante || "",
             directorcomercial: data.gestionComercial.directorcomercial || "",
             gerentegeneral: data.gestionComercial.gerentegeneral || "",
             coordinadortecnico: data.gestionComercial.coordinadortecnico || "",
@@ -1154,6 +1163,7 @@ export const EditarPoliza = ({ setLoading, loading }) => {
         if (unidadNeg === "1") {
           delete dataP["Asesor 10"];
           delete dataP["Asesor Ganador"];
+          delete dataP["Asesor Principiante"];
           delete dataP["Asesor Comercial"];
         }
 
@@ -1339,6 +1349,12 @@ export const EditarPoliza = ({ setLoading, loading }) => {
           asesorcomercialinterno: "Asesor Comercial Interno",
           asesorganador: "Asesor Ganador",
         },
+        5: {
+          tecnicoemisor: "Técnico Emisor",
+          coordinadortecnico: "Coordinador Técnico",
+          asesorcomercialinterno: "Asesor Comercial Interno",
+          asesorprincipiante: "Asesor Principiante",
+        },
       };
       for (const field of Object.keys(
         fieldsToCheck[gestionComercial.unidadnegocio],
@@ -1502,6 +1518,11 @@ export const EditarPoliza = ({ setLoading, loading }) => {
     setAsesoresGanadores(asesGanadores);
   };
 
+  const handlerLoadAsesoresPrincipiantes = async () => {
+    const asesPrincipiantes = await getAsesoresPrincipiantes();
+    setAsesoresPrincipiantes(asesPrincipiantes);
+  };
+
   const handlerLoadAsesores10 = async () => {
     // Function to load business units data
     // This is a placeholder for the actual implementation
@@ -1526,6 +1547,9 @@ export const EditarPoliza = ({ setLoading, loading }) => {
     } else if (["4"].includes(unidad)) {
       handlerLoadAsesoresSGA(unidad);
       handlerLoadAsesoresGanadores();
+    } else if (["5"].includes(unidad)) {
+      handlerLoadAsesoresSGA(unidad);
+      handlerLoadAsesoresPrincipiantes();
     } else {
       // Si no aplica asesores internos, limpiar opciones para evitar residuos de selects
       setAsesoresSGA([]);
@@ -2368,6 +2392,30 @@ export const EditarPoliza = ({ setLoading, loading }) => {
                     />
                   </div>
                 </>
+              ) : (
+                ""
+              )}
+              {gestionComercial.unidadnegocio == "5" ? (
+                <div className="flex flex-col justify-end min-w-0">
+                  <label htmlFor="asesorprincipiante">Asesor Principiante</label>
+                  <Select
+                    name="asesorprincipiante"
+                    id="asesorprincipiante"
+                    options={asesoresPrincipiantes}
+                    value={asesoresPrincipiantes.find(
+                      (a) => a.value === gestionComercial.asesorprincipiante,
+                    )}
+                    onChange={(selectedOption, meta) => {
+                      const value = selectedOption ? selectedOption.value : "";
+                      handleGestionComercialChange({
+                        target: { name: meta.name, value },
+                      });
+                    }}
+                    placeholder=""
+                    styles={customStyles}
+                    isClearable
+                  />
+                </div>
               ) : (
                 ""
               )}

@@ -38,6 +38,7 @@ import { getQuotesFinancieras } from "../../../services/Polizas/getQuotesFinanci
 import { getFasecoldaBrands, getFasecoldaClass } from "../../../utils/utils";
 import { sumarAFecha, validarFechasPoliza } from "../../../utils/fechas";
 import { getAsesoresGanadores } from "../../../services/Users/getAsesoresGanadores";
+import { getAsesoresPrincipiantes } from "../../../services/Users/getAsesoresPrincipiantes";
 import { getAsesores10 } from "../../../services/Users/getAsesores10";
 import { ModalLectorPoliza } from "../../../components/ModalLectorPoliza/ModalLectorPoliza";
 import { MdOutlineDocumentScanner } from "react-icons/md";
@@ -85,6 +86,7 @@ const GESTION_COMERCIAL_INICIAL = {
   asesorcomercialinterno: "",
   asesorfreelance: "",
   asesorganador: "",
+  asesorprincipiante: "",
   asesor10: "",
   directorcomercial: "",
   gerentegeneral: "",
@@ -371,6 +373,7 @@ export const Polizas = ({ setLoading, loading }) => {
   const [coordinadores, setCoordinadores] = useState([]);
   const [directoresComerciales, setDirectoresComerciales] = useState([]);
   const [asesoresGanadores, setAsesoresGanadores] = useState([]);
+  const [asesoresPrincipiantes, setAsesoresPrincipiantes] = useState([]);
   const [asesores10, setAsesores10] = useState([]);
 
   const [gestionComercial, setGestionComercial] = useState(
@@ -402,6 +405,7 @@ export const Polizas = ({ setLoading, loading }) => {
     "asesorcomercialinterno",
     "asesorfreelance",
     "asesorganador",
+    "asesorprincipiante",
     "asesor10",
     "directorcomercial",
     "asistente",
@@ -429,6 +433,7 @@ export const Polizas = ({ setLoading, loading }) => {
       "asesorcomercialinterno",
       "asesor10",
       "asesorganador",
+      "asesorprincipiante",
       // "coordinadortecnico",
     ],
     2: [
@@ -439,6 +444,7 @@ export const Polizas = ({ setLoading, loading }) => {
       "directorcomercial",
       "asesor10",
       "asesorganador",
+      "asesorprincipiante",
     ],
     3: [
       "asesorfreelance",
@@ -447,6 +453,7 @@ export const Polizas = ({ setLoading, loading }) => {
       "asistente",
       "directorcomercial",
       "asesorganador",
+      "asesorprincipiante",
     ],
     4: [
       "asesorfreelance",
@@ -455,6 +462,15 @@ export const Polizas = ({ setLoading, loading }) => {
       "asistente",
       "directorcomercial",
       "asesor10",
+      "asesorprincipiante",
+    ],
+    5: [
+      "asesorfreelance",
+      "analista",
+      "asistente",
+      "directorcomercial",
+      "asesor10",
+      "asesorganador",
     ],
     "": [], // estado inicial
   };
@@ -920,6 +936,11 @@ export const Polizas = ({ setLoading, loading }) => {
     setAsesoresGanadores(asesGanadores);
   };
 
+  const handlerLoadAsesoresPrincipiantes = async () => {
+    const asesPrincipiantes = await getAsesoresPrincipiantes();
+    setAsesoresPrincipiantes(asesPrincipiantes);
+  };
+
   const handlerLoadAsesores10 = async () => {
     // Function to load business units data
     // This is a placeholder for the actual implementation
@@ -937,6 +958,9 @@ export const Polizas = ({ setLoading, loading }) => {
     } else if (["4"].includes(unidad)) {
       handlerLoadAsesoresSGA(unidad)
       handlerLoadAsesoresGanadores();
+    } else if (["5"].includes(unidad)) {
+      handlerLoadAsesoresSGA(unidad)
+      handlerLoadAsesoresPrincipiantes();
     } else {
       // Si no aplica asesores internos, limpiar opciones para evitar residuos de selects
       setAsesoresSGA([]);
@@ -1435,6 +1459,12 @@ export const Polizas = ({ setLoading, loading }) => {
           coordinadortecnico: "Coordinador Técnico",
           asesorcomercialinterno: "Asesor Comercial Interno",
           asesorganador: "Asesor Ganador",
+        },
+        5: {
+          tecnicoemisor: "Técnico Emisor",
+          coordinadortecnico: "Coordinador Técnico",
+          asesorcomercialinterno: "Asesor Comercial Interno",
+          asesorprincipiante: "Asesor Principiante",
         },
       };
       console.log(fieldsToCheck);
@@ -2699,6 +2729,28 @@ export const Polizas = ({ setLoading, loading }) => {
                     />
                   </div>
                 </>
+              ) : (
+                ""
+              )}
+              {gestionComercial.unidadnegocio == "5" ? (
+                <div className="flex flex-col justify-end min-w-0">
+                  <label htmlFor="asesorprincipiante">Asesor Principiante</label>
+                  <Select
+                    name="asesorprincipiante"
+                    id="asesorprincipiante"
+                    options={asesoresPrincipiantes || []}
+                    value={asesoresPrincipiantes.find((a) => a.value === gestionComercial.asesorprincipiante) || ""}
+                    onChange={(selectedOption, meta) => {
+                      const value = selectedOption ? selectedOption.value : "";
+                      handleGestionComercialChange({
+                        target: { name: meta.name, value },
+                      });
+                    }}
+                    placeholder=""
+                    styles={customStyles}
+                    isClearable
+                  />
+                </div>
               ) : (
                 ""
               )}

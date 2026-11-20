@@ -49,6 +49,7 @@ const unidadNegocioOptions = [
   { value: "1", label: "Freelance" },
   { value: "3", label: "Asesor 10" },
   { value: "4", label: "Asesor Ganador" },
+  { value: "12", label: "Asesor Principiante" },
 ];
 
 const customNewStyles = {
@@ -129,6 +130,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
     unidadnegocio: "",
     asesorfreelance: "",
     asesorganador: "",
+    asesorprincipiante: "",
     asesor10: "",
     aseguradora: "",
     ramo: "",
@@ -241,6 +243,8 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
     if (value === "10" || label.includes("asesor 10")) return "asesor10";
     if (value === "11" || label.includes("asesor ganador"))
       return "asesorGanador";
+    if (value === "12" || label.includes("asesor principiante"))
+      return "asesorPrincipiante";
 
     return null;
   };
@@ -252,6 +256,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
   const enableAsesorFreelance = unidadRole === "freelance";
   const enableAsesor10 = unidadRole === "asesor10";
   const enableAsesorGanador = unidadRole === "asesorGanador";
+  const enableAsesorPrincipiante = unidadRole === "asesorPrincipiante";
   const selectedUnidadOption = unidadesNegocio.find(
     (opt) => String(opt?.value) === String(formStates.unidadnegocio),
   );
@@ -261,7 +266,9 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
       ? formStates.asesor10
       : enableAsesorGanador
         ? formStates.asesorganador
-        : "";
+        : enableAsesorPrincipiante
+          ? formStates.asesorprincipiante
+          : "";
   const selectedAdvisorOption = asesoresOptions.find(
     (opt) => String(opt?.value) === String(selectedAdvisorValue),
   );
@@ -298,6 +305,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
     { field: "asesor_freelance", header: "Asesor Freelance" },
     { field: "asesor_ganador", header: "Asesor Ganador" },
     { field: "asesor_10", header: "Asesor 10" },
+    { field: "asesor_principiante", header: "Asesor Principiante" },
     { field: "gerente_general", header: "Gerente General" },
     { field: "unidad_negocio", header: "Unidad de negocio" },
     { field: "forma_de_pago", header: "Forma de pago" },
@@ -397,11 +405,13 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
     const asesorFreelance = String(formStates.asesorfreelance ?? "").trim();
     const asesor10 = String(formStates.asesor10 ?? "").trim();
     const asesorGanador = String(formStates.asesorganador ?? "").trim();
+    const asesorPrincipiante = String(formStates.asesorprincipiante ?? "").trim();
 
     const faltanteUsuario =
       (selectedUnidadRole === "freelance" && asesorFreelance === "") ||
       (selectedUnidadRole === "asesor10" && asesor10 === "") ||
-      (selectedUnidadRole === "asesorGanador" && asesorGanador === "");
+      (selectedUnidadRole === "asesorGanador" && asesorGanador === "") ||
+      (selectedUnidadRole === "asesorPrincipiante" && asesorPrincipiante === "");
 
     if (
       consultafecha === "" ||
@@ -475,37 +485,29 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
     setFormStates((prev) => {
       const next = { ...prev };
 
-      if (enableAsesorFreelance) {
-        next.asesor10 = "";
-        next.asesorganador = "";
-      } else if (enableAsesor10) {
-        next.asesorfreelance = "";
-        next.asesorganador = "";
-      } else if (enableAsesorGanador) {
-        next.asesorfreelance = "";
-        next.asesor10 = "";
-      } else {
-        next.asesorfreelance = "";
-        next.asesor10 = "";
-        next.asesorganador = "";
-      }
+      // Solo queda el asesor de la unidad elegida; los demás se limpian
+      if (!enableAsesorFreelance) next.asesorfreelance = "";
+      if (!enableAsesor10) next.asesor10 = "";
+      if (!enableAsesorGanador) next.asesorganador = "";
+      if (!enableAsesorPrincipiante) next.asesorprincipiante = "";
 
       if (
         next.asesorfreelance === prev.asesorfreelance &&
         next.asesor10 === prev.asesor10 &&
-        next.asesorganador === prev.asesorganador
+        next.asesorganador === prev.asesorganador &&
+        next.asesorprincipiante === prev.asesorprincipiante
       ) {
         return prev;
       }
 
       return next;
     });
-  }, [enableAsesorFreelance, enableAsesor10, enableAsesorGanador]);
+  }, [enableAsesorFreelance, enableAsesor10, enableAsesorGanador, enableAsesorPrincipiante]);
 
   useEffect(() => {
     setPolizas([]);
     setSelectedPolizas([]);
-  }, [formStates.asesorfreelance, formStates.asesor10, formStates.asesorganador]);
+  }, [formStates.asesorfreelance, formStates.asesor10, formStates.asesorganador, formStates.asesorprincipiante]);
 
   useEffect(() => {
     if (!Array.isArray(polizas) || polizas.length === 0) return;
@@ -855,6 +857,34 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   placeholder=""
                   isClearable
                   isDisabled={!enableAsesor10}
+                />
+              </div>
+              <div className="flex flex-col">
+                <label htmlFor="asesorprincipiante" className="text-sm">
+                  Asesor principiante:
+                </label>
+                <Select
+                  name="asesorprincipiante"
+                  className="text-sm"
+                  options={asesoresOptions}
+                  value={
+                    asesoresOptions.find(
+                      (opt) =>
+                        String(opt.value) ===
+                        String(formStates.asesorprincipiante),
+                    ) || ""
+                  }
+                  onChange={(selectedOption, meta) => {
+                    const value = selectedOption?.value || "";
+                    setFormStates((prev) => ({
+                      ...prev,
+                      [meta.name]: value,
+                    }));
+                  }}
+                  styles={customNewStyles}
+                  placeholder=""
+                  isClearable
+                  isDisabled={!enableAsesorPrincipiante}
                 />
               </div>
               <div className="flex flex-col">

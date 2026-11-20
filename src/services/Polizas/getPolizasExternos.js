@@ -365,12 +365,16 @@ export const getPolizasExternos = async (dataFilters) => {
       );
       const nombreAsesor10 = resolveAsesorNombre(poliza.asesor_10);
       const nombreAsesorGanador = resolveAsesorNombre(poliza.asesor_ganador);
+      const nombreAsesorPrincipiante = resolveAsesorNombre(
+        poliza.asesor_principiante,
+      );
 
       const unidadesNegocio = {
         1: "Freelance",
         2: "Directo",
         3: "Asesor 10",
         4: "Asesor Ganador",
+        5: "Asesor Principiante",
       };
 
       const financieras = {
@@ -458,6 +462,7 @@ export const getPolizasExternos = async (dataFilters) => {
         asesor_freelance: nombreAsesorFreelance,
         asesor_10: nombreAsesor10,
         asesor_ganador: nombreAsesorGanador,
+        asesor_principiante: nombreAsesorPrincipiante,
         gerente_general: poliza.nombre_gerente_general?.trim() || "N/A",
 
         prima_sin_iva_asistencia: formatCOP(base),
