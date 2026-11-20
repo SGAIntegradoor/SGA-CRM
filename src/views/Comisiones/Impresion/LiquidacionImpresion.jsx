@@ -97,6 +97,21 @@ const headersAsesorGanador = [
   "Total Comisión",
 ];
 
+const headersAsesorPrincipiante = [
+  "Fecha de expedición",
+  "Ramo",
+  "Aseguradora",
+  "Poliza",
+  "Anexo",
+  "Asegurado",
+  "Placa",
+  "Prima sin IVA + asistencia",
+  "Asesor Principiante",
+  "Tipo expedición",
+  "% Comisión",
+  "Total Comisión",
+];
+
 const headersCancelaciones = [
   "Fecha de expedición",
   "Ramo",
@@ -116,6 +131,7 @@ const nombresTablas = {
   directos: "Directos",
   asesor10: "Asesor 10",
   asesorGanador: "Asesor Ganador",
+  asesorPrincipiante: "Asesor Principiante",
   asesorFreelance: "Asesor Freelance",
   cancelaciones: "Cancelaciones",
   modificaciones: "Modificaciones",
@@ -184,6 +200,9 @@ const resolvePrintUnit = (liquidacion, rows = []) => {
   if (roleFromSettlement === "asesorganador") {
     return { unitRole: "asesorGanador", unitLabel: "Asesor Ganador" };
   }
+  if (roleFromSettlement === "asesorprincipiante") {
+    return { unitRole: "asesorPrincipiante", unitLabel: "Asesor Principiante" };
+  }
   if (roleFromSettlement === "freelance") {
     return { unitRole: "freelance", unitLabel: "Freelance" };
   }
@@ -193,6 +212,7 @@ const resolvePrintUnit = (liquidacion, rows = []) => {
         (row) =>
           hasBusinessValue(row?.asesor_10) ||
           hasBusinessValue(row?.asesor_ganador) ||
+          hasBusinessValue(row?.asesor_principiante) ||
           hasBusinessValue(row?.asesor_freelance),
       )
     : null;
@@ -207,6 +227,10 @@ const resolvePrintUnit = (liquidacion, rows = []) => {
 
   if (hasBusinessValue(source.asesor_ganador)) {
     return { unitRole: "asesorGanador", unitLabel: "Asesor Ganador" };
+  }
+
+  if (hasBusinessValue(source.asesor_principiante)) {
+    return { unitRole: "asesorPrincipiante", unitLabel: "Asesor Principiante" };
   }
 
   return { unitRole: "freelance", unitLabel: "Freelance" };
@@ -314,6 +338,7 @@ export default function LiquidacionImpresion() {
       asesor10: [],
       asesorFreelance: [],
       asesorGanador: [],
+      asesorPrincipiante: [],
       cancelaciones: [],
       modificaciones: [],
     };
@@ -340,6 +365,9 @@ export default function LiquidacionImpresion() {
 
       if (poliza.tipo === "directo") t.directos.push(baseRow);
       else if (isCancel) t.cancelaciones.push(baseRow);
+      // Liquidaciones viejas no traen asesor_principiante: hasBusinessValue las deja fuera
+      else if (hasBusinessValue(poliza.asesor_principiante))
+        t.asesorPrincipiante.push(baseRow);
       else if (
         (poliza.asesor_10 === "N/A" ||
           poliza.asesor_10 === "" ||
@@ -377,7 +405,8 @@ export default function LiquidacionImpresion() {
     if (
       normalized === "freelance" ||
       normalized === "asesor10" ||
-      normalized === "asesorganador"
+      normalized === "asesorganador" ||
+      normalized === "asesorprincipiante"
     ) {
       return true;
     }
@@ -662,14 +691,18 @@ export default function LiquidacionImpresion() {
       ? "% Asesor 10"
       : unitInfo.unitRole === "asesorGanador"
         ? "% Asesor Ganador"
-        : "% Freelance";
+        : unitInfo.unitRole === "asesorPrincipiante"
+          ? "% Asesor Principiante"
+          : "% Freelance";
 
   const totalComisionHeader =
     unitInfo.unitRole === "asesor10"
       ? "Total comisión Asesor 10"
       : unitInfo.unitRole === "asesorGanador"
         ? "Total comisión Asesor Ganador"
-        : "Total comisión Freelance";
+        : unitInfo.unitRole === "asesorPrincipiante"
+          ? "Total comisión Asesor Principiante"
+          : "Total comisión Freelance";
 
   const renderExternalTable = (rows, { showFooterTotal = true } = {}) => {
     if (!rows.length) {
@@ -1019,7 +1052,9 @@ export default function LiquidacionImpresion() {
                         ? headersAsesor10
                         : sec.key === "asesorGanador"
                           ? headersAsesorGanador
-                          : sec.key === "asesorFreelance"
+                          : sec.key === "asesorPrincipiante"
+                            ? headersAsesorPrincipiante
+                            : sec.key === "asesorFreelance"
                             ? headersAsesorFreelance
                             : sec.key === "cancelaciones"
                               ? headersCancelaciones

@@ -164,9 +164,9 @@ const getBaseForCommission = (row, aplica_sobre) => {
   }
 };
 
-/** % participacion actor: freelance=global 70/75, ganador=8/6, asesor10=10 */
+/** % participacion actor: freelance=global 70/75, ganador y principiante=8/6, asesor10=10 */
 const getActorParticipationPct = (unitRole, row, globalPct) => {
-  if (unitRole === "asesorGanador") {
+  if (unitRole === "asesorGanador" || unitRole === "asesorPrincipiante") {
     if (isNewBusiness(row)) return 8;
     if (normalizeText(row.tipo_expedicion) === "renovacion") return 6;
     return 0;
@@ -226,6 +226,7 @@ const unidadNegocioOptions = [
   { value: "1", label: "Freelance" },
   { value: "3", label: "Asesor 10" },
   { value: "4", label: "Asesor Ganador" },
+  { value: "5", label: "Asesor Principiante" },
   { value: "2", label: "Directo" },
 ];
 
@@ -387,6 +388,7 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
     { field: "asesor_freelance", header: "Asesor Freelance" },
     { field: "asesor_ganador", header: "Asesor Ganador" },
     { field: "asesor_10", header: "Asesor 10" },
+    { field: "asesor_principiante", header: "Asesor Principiante" },
     { field: "gerente_general", header: "Gerente General" },
     { field: "unidad_negocio", header: "Unidad de negocio" },
     { field: "forma_de_pago", header: "Forma de pago" },
@@ -450,15 +452,18 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
 
     if (usuCargo.includes("asesor 10") || usuCargo.includes("asesor10")) return "asesor10";
     if (usuCargo.includes("asesor ganador") || usuCargo.includes("asesorganador")) return "asesorGanador";
+    if (usuCargo.includes("asesor principiante") || usuCargo.includes("asesorprincipiante")) return "asesorPrincipiante";
     if (usuCargo.includes("freelance")) return "freelance";
 
     if (tipoUsuario === "asesor10" || tipoUsuario === "asesor 10") return "asesor10";
     if (tipoUsuario === "asesorganador" || tipoUsuario === "asesor ganador") return "asesorGanador";
+    if (tipoUsuario === "asesorprincipiante" || tipoUsuario === "asesor principiante") return "asesorPrincipiante";
     if (tipoUsuario === "freelance") return "freelance";
 
     if (rolValue === "19" || rolValue === "1") return "freelance";
     if (rolValue === "10" || rolValue === "3") return "asesor10";
     if (rolValue === "11" || rolValue === "4") return "asesorGanador";
+    if (rolValue === "5") return "asesorPrincipiante";
     return null;
   };
   const advisorType = resolveAdvisorType(liquidacionHeader);
@@ -469,7 +474,9 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
         ? "Asesor 10"
         : advisorType === "asesorGanador"
           ? "Asesor Ganador"
-          : "N/A";
+          : advisorType === "asesorPrincipiante"
+            ? "Asesor Principiante"
+            : "N/A";
 
   const advisorUnitLabel =
     advisorType === "freelance"
@@ -478,7 +485,9 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
         ? "Asesor 10"
         : advisorType === "asesorGanador"
           ? "Asesor Ganador"
-          : "N/A";
+          : advisorType === "asesorPrincipiante"
+            ? "Asesor Principiante"
+            : "N/A";
 
   const isFreelance = advisorType === "freelance";
 
@@ -497,7 +506,7 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
       const { gaCommissionPct: defaultGA, aplica_sobre } =
         resolveGACommission(row);
 
-      const isAsesorInterno = role === "asesorGanador" || role === "asesor10";
+      const isAsesorInterno = role === "asesorGanador" || role === "asesorPrincipiante" || role === "asesor10";
       const gaPct = isAsesorInterno ? 100 : (overrides?.ga_pct ?? defaultGA);
 
       const primaNetaRaw = toNumberCOP(
@@ -770,7 +779,7 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
     if (!isFreelanceVariant) return row;
     const role = advisorType || "freelance";
     const { gaCommissionPct: resolvedGA, aplica_sobre } = resolveGACommission(row);
-    const gaCommissionPct = (role === "asesorGanador" || role === "asesor10") ? 100 : resolvedGA;
+    const gaCommissionPct = (role === "asesorGanador" || role === "asesorPrincipiante" || role === "asesor10") ? 100 : resolvedGA;
     const base = getBaseForCommission(row, aplica_sobre);
     const comisionGA = Math.round((base * gaCommissionPct) / 100);
     const taxRate = getTaxRate(role);
@@ -1180,10 +1189,10 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
                           Comision neta GA
                         </th>
                         <th className="border border-gray-300 px-2 py-2 font-medium">
-                          {isFreelance ? "% freelance" : advisorType === "asesor10" ? "% Asesor 10" : "% Asesor Ganador"}
+                          {isFreelance ? "% freelance" : `% ${advisorTypeLabel === "N/A" ? "Asesor Ganador" : advisorTypeLabel}`}
                         </th>
                         <th className="border border-gray-300 px-2 py-2 font-medium">
-                          {isFreelance ? "Comision freelance" : advisorType === "asesor10" ? "Comision Asesor 10" : "Comision Asesor Ganador"}
+                          {isFreelance ? "Comision freelance" : `Comision ${advisorTypeLabel === "N/A" ? "Asesor Ganador" : advisorTypeLabel}`}
                         </th>
                         <th className="border border-gray-300 px-2 py-2 font-medium">
                           Accion

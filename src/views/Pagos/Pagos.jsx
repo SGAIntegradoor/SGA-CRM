@@ -14,6 +14,7 @@ import { anularPaymentLiquidacion } from "../../services/Settlements/anularPayme
 import { getUnidadesNegocio } from "../../services/Polizas/getUnidadNegocio";
 import { getAsesoresSGA } from "../../services/Users/getAsesoresSGA";
 import { getAsesoresGanadores } from "../../services/Users/getAsesoresGanadores";
+import { getAsesoresPrincipiantes } from "../../services/Users/getAsesoresPrincipiantes";
 import { getAsesores10 } from "../../services/Users/getAsesores10";
 import { getFreelances } from "../../services/Users/getFreelance";
 import { useSubmitGuard } from "../../hooks/useSubmitGuard";
@@ -27,12 +28,14 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
     asesor_freelance: "",
     asesor_10: "",
     asesor_ganador: "",
+    asesor_principiante: "",
     usuario_interno: "",
     no_liquidacion: "",
     estadoliquidacion: "",
   });
   const [usuarios, setUsuarios] = useState([]);
   const [asesoresGanadores, setAsesoresGanadores] = useState([]);
+  const [asesoresPrincipiantes, setAsesoresPrincipiantes] = useState([]);
   const [asesores10, setAsesores10] = useState([]);
   const [freelances, setFreelances] = useState([]);
   const [selectedLiquidaciones, setSelectedLiquidaciones] = useState([]);
@@ -58,6 +61,15 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
       setAsesoresGanadores(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error("Error en la carga de asesores ganadores", e);
+    }
+  };
+
+  const handlerLoadAsesoresPrincipiantes = async () => {
+    try {
+      const data = await getAsesoresPrincipiantes();
+      setAsesoresPrincipiantes(Array.isArray(data) ? data : []);
+    } catch (e) {
+      console.error("Error en la carga de asesores principiantes", e);
     }
   };
 
@@ -128,6 +140,11 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
       "Asistente Tecnico", "Asistente Tecnico Emision",
       "Asesor Comercial Interno", "Analista Tecnico", "Coordinador Tecnico Emision",
     ],
+    principiante: [
+      "Gerente", "Gerente General",
+      "Asistente Tecnico", "Asistente Tecnico Emision",
+      "Asesor Comercial Interno", "Analista Tecnico", "Coordinador Tecnico Emision",
+    ],
     asesor10: [
       "Gerente", "Gerente General",
       "Asistente Tecnico", "Asistente Tecnico Emision",
@@ -136,13 +153,14 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
     directo: ["Gerente", "Gerente General", "Asesor Comercial Interno"],
   };
 
-  // Tipo de unidad de negocio seleccionada (basado en id_unidad: 1=Freelance, 2=Negocio Directo, 3=Asesor 10, 4=Asesor Ganador)
+  // Tipo de unidad de negocio seleccionada (basado en id_unidad: 1=Freelance, 2=Negocio Directo, 3=Asesor 10, 4=Asesor Ganador, 5=Asesor Principiante)
   const tipoUnidad = (() => {
     const v = String(filtros.unidad_negocio ?? "");
     if (v === "1") return "freelance";
     if (v === "2") return "directo";
     if (v === "3") return "asesor10";
     if (v === "4") return "ganador";
+    if (v === "5") return "principiante";
     return null;
   })();
 
@@ -156,6 +174,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
   // Visibilidad de selectores de usuarios externos
   const showFreelance = !filtros.unidad_negocio || tipoUnidad === "freelance";
   const showGanador   = !filtros.unidad_negocio || tipoUnidad === "ganador";
+  const showPrincipiante = !filtros.unidad_negocio || tipoUnidad === "principiante";
   const showAsesor10  = !filtros.unidad_negocio || tipoUnidad === "asesor10";
 
   console.log(usuarios);
@@ -188,6 +207,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
           handlerLoadUnidadesNegocio(),
           handlerLoadUsuariosInternos(),
           handlerLoadAsesoresGanadores(),
+          handlerLoadAsesoresPrincipiantes(),
           handlerLoadAsesores10(),
           handlerLoadFreelances(),
         ]);
@@ -249,7 +269,8 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
       (!filtros.usuario_interno ||
         !filtros.asesor_freelance ||
         !filtros.asesor_10 ||
-        !filtros.asesor_ganador) &&
+        !filtros.asesor_ganador ||
+        !filtros.asesor_principiante) &&
       (!filtros.fechagendesde || !filtros.fechagenhasta) &&
       !filtros.unidad_negocio &&
       !filtros.no_liquidacion
@@ -271,6 +292,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
       asesor_freelance,
       asesor_10,
       asesor_ganador,
+      asesor_principiante,
       usuario_interno,
     } = filtros;
 
@@ -285,6 +307,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
       asesor_ganador,
       usuario_interno,
       estadoliquidacion,
+      asesor_principiante,
     );
     if (liquidacionesData?.statusCode !== -1) {
       setLiquidaciones(liquidacionesData?.liquidacion);
@@ -434,6 +457,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
         asesor_freelance: "",
         asesor_10: "",
         asesor_ganador: "",
+        asesor_principiante: "",
         usuario_interno: "",
         no_liquidacion: "",
         estadoliquidacion: "",
@@ -492,6 +516,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
             asesor_freelance: "",
             asesor_10: "",
             asesor_ganador: "",
+            asesor_principiante: "",
             usuario_interno: "",
             no_liquidacion: "",
             estadoliquidacion: "",
@@ -611,6 +636,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                         [meta.name]: selectedOption ? selectedOption.value : "",
                         asesor_freelance: "",
                         asesor_ganador: "",
+                        asesor_principiante: "",
                         asesor_10: "",
                         usuario_interno: "",
                       }));
@@ -681,6 +707,36 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                 </div>
 
                 <div className={filterFieldWrapperClass}>
+                  <label
+                    htmlFor="asesor_principiante"
+                    className="text-sm text-gray-700"
+                  >
+                    Asesor principiante:
+                  </label>
+                  <Select
+                    name="asesor_principiante"
+                    className="text-sm"
+                    options={asesoresPrincipiantes}
+                    isClearable
+                    isDisabled={!showPrincipiante}
+                    value={
+                      asesoresPrincipiantes.find(
+                        (u) => u.value === filtros.asesor_principiante,
+                      ) || null
+                    }
+                    onChange={(selectedOption, meta) => {
+                      setFiltros((prev) => ({
+                        ...prev,
+                        [meta.name]: selectedOption ? selectedOption.value : "",
+                        usuario_interno: "",
+                      }));
+                    }}
+                    styles={customNewStyles}
+                    placeholder=""
+                  />
+                </div>
+
+                <div className={filterFieldWrapperClass}>
                   <label htmlFor="asesor_10" className="text-sm text-gray-700">
                     Asesor 10:
                   </label>
@@ -735,6 +791,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                         [meta.name]: selectedOption ? selectedOption.value : "",
                         asesor_freelance: "",
                         asesor_ganador: "",
+                        asesor_principiante: "",
                         asesor_10: "",
                       }));
                     }}

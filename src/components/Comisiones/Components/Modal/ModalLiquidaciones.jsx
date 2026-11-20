@@ -145,6 +145,7 @@ const ModalLiquidaciones = ({
     directos: [],
     asesor10: [],
     asesorGanador: [],
+    asesorPrincipiante: [],
     asesorFreelance: [],
     cancelaciones: [],
     modificaciones: [],
@@ -153,6 +154,7 @@ const ModalLiquidaciones = ({
     directos: headersDirectos,
     asesor10: headersAsesorFreelance,
     asesorGanador: headersAsesorFreelance,
+    asesorPrincipiante: headersAsesorFreelance,
     asesorFreelance: headersAsesorFreelance,
     cancelaciones: headersAsesorFreelance,
     modificaciones: headersAsesorFreelance,
@@ -163,6 +165,10 @@ const ModalLiquidaciones = ({
  useEffect(() => {
   if (selectedPolizas.length === 0) return;
 
+  // Un backend sin el campo deja undefined: esa póliza no es del principiante
+  const tieneAsesorPrincipiante = (poliza) =>
+    !!poliza.asesor_principiante && poliza.asesor_principiante !== "N/A";
+
   const sourcePolizas = selectedPolizas;
 
   const newTables = {
@@ -171,6 +177,7 @@ const ModalLiquidaciones = ({
     negociosDirectos: [],
     asesorFreelance: [],
     asesorGanador: [],
+    asesorPrincipiante: [],
     cancelaciones: [],
     modificaciones: [],
   };
@@ -198,6 +205,7 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -231,6 +239,7 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -264,6 +273,41 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
+        porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
+        porcentaje_comision_pct: poliza.porcentaje_comision_pct,
+        valor_a_reversar: poliza.valor_a_reversar,
+        valor_comision: poliza.valor_comision,
+        estado_liquidacion: poliza.estado_liquidacion,
+        asesor_freelance: poliza.asesor_freelance,
+        tipo_expedicion: poliza.tipo_expedicion,
+        porcentaje_comision: poliza.porcentaje_comision_pct,
+        total_comision: poliza.valor_comision,
+        seleccionado: poliza.seleccionado,
+      });
+    } else if (
+      tieneAsesorPrincipiante(poliza) &&
+      poliza.tipo_expedicion !== "Cancelación"
+    ) {
+      newTables.asesorPrincipiante.push({
+        id: localId++,
+        id_poliza: poliza.id_poliza,
+        anexo: poliza.anexo,
+        aseguradora: poliza.aseguradora,
+        id_anexo_poliza: poliza.id_anexo_poliza,
+        fecha_expedicion: poliza.fecha_expedicion,
+        ramo: poliza.ramo,
+        poliza: poliza.poliza,
+        asegurado: poliza.asegurado,
+        identificacion_asegurado: poliza.identificacion_asegurado,
+        placa: poliza.placa,
+        prima_sin_iva_asistencia: poliza.prima_sin_iva_asistencia,
+        forma_de_pago: poliza.forma_de_pago,
+        usuario_sga: poliza.usuario_sga,
+        usuario_sga_documento: poliza.usuario_sga_documento,
+        asesor_10: poliza.asesor_10,
+        asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -297,6 +341,7 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -327,6 +372,7 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -340,6 +386,7 @@ const ModalLiquidaciones = ({
       });
     } else if (
       poliza.asesor_ganador == "N/A" &&
+      !tieneAsesorPrincipiante(poliza) &&
       poliza.asesor_10 == "N/A" &&
       poliza.asesor_freelance == "N/A" &&
       poliza.tipo_expedicion !== "Cancelación"
@@ -362,6 +409,7 @@ const ModalLiquidaciones = ({
         usuario_sga_documento: poliza.usuario_sga_documento,
         asesor_10: poliza.asesor_10,
         asesor_ganador: poliza.asesor_ganador,
+        asesor_principiante: poliza.asesor_principiante,
         porcentaje_comision_decimal: poliza.porcentaje_comision_decimal,
         porcentaje_comision_pct: poliza.porcentaje_comision_pct,
         valor_a_reversar: poliza.valor_a_reversar,
@@ -384,6 +432,7 @@ const ModalLiquidaciones = ({
     directos: headersDirectos,
     asesor10: headersDirectos,
     asesorGanador: headersDirectos,
+    asesorPrincipiante: headersDirectos,
     asesorFreelance: headersAsesorFreelance,
     cancelaciones: headersAsesorFreelance,
     modificaciones: headersAsesorFreelance,
@@ -403,6 +452,7 @@ const ModalLiquidaciones = ({
   const nombresTablas = {
     asesor10: "Asesor 10",
     asesorGanador: "Asesor Ganador",
+    asesorPrincipiante: "Asesor Principiante",
     asesorFreelance: "Asesor Freelance",
     cancelaciones: "Cancelaciones",
   };
@@ -554,6 +604,7 @@ const ModalLiquidaciones = ({
                       directos: "Negocios Directos",
                       asesor10: "Asesor 10",
                       asesorGanador: "Asesor Ganador",
+                      asesorPrincipiante: "Asesor Principiante",
                       asesorFreelance: "Asesor Freelance",
                       cancelaciones: "Cancelaciones",
                     }[table] ?? table}

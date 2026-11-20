@@ -74,6 +74,7 @@ const resolveUnitFromPolizas = (rows = []) => {
         (row) =>
           hasBusinessValue(row?.asesor_10) ||
           hasBusinessValue(row?.asesor_ganador) ||
+          hasBusinessValue(row?.asesor_principiante) ||
           hasBusinessValue(row?.asesor_freelance),
       )
     : null;
@@ -95,6 +96,14 @@ const resolveUnitFromPolizas = (rows = []) => {
       unitRole: "asesorGanador",
       unitLabel: "Asesor Ganador",
       advisorName: String(source.asesor_ganador).trim(),
+    };
+  }
+
+  if (hasBusinessValue(source.asesor_principiante)) {
+    return {
+      unitRole: "asesorPrincipiante",
+      unitLabel: "Asesor Principiante",
+      advisorName: String(source.asesor_principiante).trim(),
     };
   }
 
@@ -163,10 +172,11 @@ const getBaseForCommission = (row, aplica_sobre) => {
  * Porcentaje de participacion del actor (% freelance):
  * - freelance: se usa participationPct global (70/75)
  * - asesorGanador: 8% nueva, 6% renovacion
+ * - asesorPrincipiante: igual que asesorGanador (pendiente confirmar % propio)
  * - asesor10: 10% nueva
  */
 const getActorParticipationPct = (unitRole, row, globalPct) => {
-  if (unitRole === "asesorGanador") {
+  if (unitRole === "asesorGanador" || unitRole === "asesorPrincipiante") {
     if (isNewBusiness(row)) return 8;
     if (normalizeText(row.tipo_expedicion) === "renovacion") return 6;
     return 0;
@@ -201,7 +211,7 @@ const buildFreelanceRow = (row, index, unitRole, participationPctDefault) => {
       ? Math.round(toNumberCOP(row.valor_prima_sin_iva))
       : getBaseForCommission(row, aplica_sobre);
 
-  const gaCommissionPct = (unitRole === "asesorGanador" || unitRole === "asesor10") ? 100 : resolvedGAPct;
+  const gaCommissionPct = (unitRole === "asesorGanador" || unitRole === "asesorPrincipiante" || unitRole === "asesor10") ? 100 : resolvedGAPct;
 
   const comisionGA = Math.round((base * gaCommissionPct) / 100);
   const taxRate = getTaxRate(unitRole);
@@ -351,6 +361,12 @@ const ModalLiquidacionesFreelance = ({
 
   const effectiveUnitRole =
     context.unitRole || detectedUnit.unitRole || "freelance";
+  // Encabezado de % y comisión del actor que no es freelance
+  const actorUnidadLabel =
+    {
+      asesor10: "Asesor 10",
+      asesorPrincipiante: "Asesor Principiante",
+    }[effectiveUnitRole] || "Asesor Ganador";
   const effectiveUnitLabel =
     context.unitLabel || (detectedUnit.unitLabel !== "N/A"
       ? detectedUnit.unitLabel
@@ -728,10 +744,10 @@ const ModalLiquidacionesFreelance = ({
                 Comision neta GA
               </th>
               <th className="border border-gray-300 px-2 py-2 font-medium">
-                {isFreelance ? "% freelance" : effectiveUnitRole === "asesor10" ? "% Asesor 10" : "% Asesor Ganador"}
+                {isFreelance ? "% freelance" : `% ${actorUnidadLabel}`}
               </th>
               <th className="border border-gray-300 px-2 py-2 font-medium">
-                {isFreelance ? "Comision freelance" : effectiveUnitRole === "asesor10" ? "Comision Asesor 10" : "Comision Asesor Ganador"}
+                {isFreelance ? "Comision freelance" : `Comision ${actorUnidadLabel}`}
               </th>
               <th className="border border-gray-300 px-2 py-2 font-medium">
                 Accion

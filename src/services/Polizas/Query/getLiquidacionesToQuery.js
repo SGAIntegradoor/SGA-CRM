@@ -31,6 +31,7 @@ export const getLiquidacionesToQuery = async (sendData) => {
       "Asesor Comercial": "Asesor Comercial",
       "Asesor 10": "Asesor 10",
       "Asesor Ganador": "Asesor Ganador",
+      "Asesor Principiante": "Asesor Principiante",
       "Asesor Freelance": "Asesor Freelance",
     };
 
@@ -44,6 +45,7 @@ export const getLiquidacionesToQuery = async (sendData) => {
       "Asesor Comercial": null,
       "Asesor 10": null,
       "Asesor Ganador": null,
+      "Asesor Principiante": null,
       "Asesor Freelance": null,
     };
 

@@ -132,6 +132,7 @@ const matchesTextFilter = (row, filters) => {
     row.asesor_freelance,
     row.asesor_ganador,
     row.asesor_10,
+    row.asesor_principiante,
   ].some((value) => normalizeText(value).includes(term));
 };
 
@@ -255,6 +256,10 @@ export const getConciliacionPolizas = async (filters) => {
       asesor_10: pickFirstValue([
         queryRow.nombre_asesor_10,
         row.nombre_asesor_10,
+      ]),
+      asesor_principiante: pickFirstValue([
+        queryRow.nombre_asesor_principiante,
+        row.nombre_asesor_principiante,
       ]),
       gerente_general: pickFirstValue([
         queryRow.nombre_gerente_general,
