@@ -172,14 +172,17 @@ const getBaseForCommission = (row, aplica_sobre) => {
  * Porcentaje de participacion del actor (% freelance):
  * - freelance: se usa participationPct global (70/75)
  * - asesorGanador: 8% nueva, 6% renovacion
- * - asesorPrincipiante: igual que asesorGanador (pendiente confirmar % propio)
+ * - asesorPrincipiante: 5% solo nueva
  * - asesor10: 10% nueva
  */
 const getActorParticipationPct = (unitRole, row, globalPct) => {
-  if (unitRole === "asesorGanador" || unitRole === "asesorPrincipiante") {
+  if (unitRole === "asesorGanador") {
     if (isNewBusiness(row)) return 8;
     if (normalizeText(row.tipo_expedicion) === "renovacion") return 6;
     return 0;
+  }
+  if (unitRole === "asesorPrincipiante") {
+    return isNewBusiness(row) ? 5 : 0;
   }
   if (unitRole === "asesor10") {
     return isNewBusiness(row) ? 10 : 0;

@@ -164,12 +164,15 @@ const getBaseForCommission = (row, aplica_sobre) => {
   }
 };
 
-/** % participacion actor: freelance=global 70/75, ganador y principiante=8/6, asesor10=10 */
+/** % participacion actor: freelance=global 70/75, ganador=8/6, principiante=5 solo nueva, asesor10=10 */
 const getActorParticipationPct = (unitRole, row, globalPct) => {
-  if (unitRole === "asesorGanador" || unitRole === "asesorPrincipiante") {
+  if (unitRole === "asesorGanador") {
     if (isNewBusiness(row)) return 8;
     if (normalizeText(row.tipo_expedicion) === "renovacion") return 6;
     return 0;
+  }
+  if (unitRole === "asesorPrincipiante") {
+    return isNewBusiness(row) ? 5 : 0;
   }
   if (unitRole === "asesor10") {
     return isNewBusiness(row) ? 10 : 0;
