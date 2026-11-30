@@ -1,5 +1,6 @@
 import axios from "axios";
 import { capitalizeWords } from "../../utils/utils";
+import { soloFecha } from "../../utils/fechas";
 
 export const getAsesores10 = async () => {
   try {
@@ -16,6 +17,7 @@ export const getAsesores10 = async () => {
       value: asesor10.usu_documento,
       // coloca las primeras letras de cada palabra en mayuscula
       label: capitalizeWords(asesor10.usu_nombre+' '+asesor10.usu_apellido),
+      fecha_vinculacion: soloFecha(asesor10.usu_fch_creacion),
     }));
     
   } catch (error) {

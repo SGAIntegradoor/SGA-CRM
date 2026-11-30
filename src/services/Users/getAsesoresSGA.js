@@ -1,4 +1,5 @@
 import axios from "axios";
+import { soloFecha } from "../../utils/fechas";
 
 export const getAsesoresSGA = async (unidadNegocio = null, type = "internal") => {
   try {
@@ -19,6 +20,7 @@ export const getAsesoresSGA = async (unidadNegocio = null, type = "internal") =>
     return data.map((asesorsga) => ({
       value: asesorsga.usu_documento,
       label: asesorsga.usu_nombre + " " + asesorsga.usu_apellido,
+      fecha_vinculacion: soloFecha(asesorsga.usu_fch_creacion),
     }));
     
   } catch (error) {

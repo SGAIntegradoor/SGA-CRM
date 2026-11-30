@@ -45,3 +45,14 @@ export const validarFechasPoliza = (cabezote) => {
   }
   return null;
 };
+
+/**
+ * Parte de fecha (YYYY-MM-DD) de un DATE/TIMESTAMP de MySQL.
+ * Devuelve "" si viene vacío o en ceros, para usar en un <input type="date">.
+ */
+export const soloFecha = (valor) => {
+  const fecha = String(valor ?? "").trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha !== "0000-00-00"
+    ? fecha
+    : "";
+};
