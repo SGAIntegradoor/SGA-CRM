@@ -1,5 +1,6 @@
 import axios from "axios";
 import { capitalizeWords } from "../../utils/utils";
+import { soloFecha } from "../../utils/fechas";
 
 export const getAsesoresPrincipiantes = async () => {
   try {
@@ -15,6 +16,7 @@ export const getAsesoresPrincipiantes = async () => {
     return data.map((asesorPrincipiante) => ({
       value: asesorPrincipiante.usu_documento,
       label: capitalizeWords(asesorPrincipiante.usu_nombre+' '+asesorPrincipiante.usu_apellido),
+      fecha_vinculacion: soloFecha(asesorPrincipiante.usu_fch_creacion),
     }));
     
   } catch (error) {

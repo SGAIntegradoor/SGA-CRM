@@ -19,7 +19,7 @@ import { getAsesores10 } from "../../services/Users/getAsesores10";
 import { getFreelances } from "../../services/Users/getFreelance";
 import { useSubmitGuard } from "../../hooks/useSubmitGuard";
 
-export const Pagos = ({ loading, setLoading, isCollapsed }) => {
+export const Pagos = ({ loading, setLoading }) => {
   const [liquidaciones, setLiquidaciones] = useState([]);
   const [filtros, setFiltros] = useState({
     fechagendesde: "",
@@ -177,6 +177,31 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
   const showPrincipiante = !filtros.unidad_negocio || tipoUnidad === "principiante";
   const showAsesor10  = !filtros.unidad_negocio || tipoUnidad === "asesor10";
 
+  // Fecha de vinculación del asesor externo elegido (la misma que Integradoor
+  // muestra en user.php: usuarios.usu_fch_creacion). Manda el último select
+  // externo que se tocó; si se limpió, el primero de los demás que tenga valor.
+  const [ultimoExterno, setUltimoExterno] = useState("");
+  const opcionesExternos = {
+    asesor_freelance: freelances,
+    asesor_ganador: asesoresGanadores,
+    asesor_principiante: asesoresPrincipiantes,
+    asesor_10: asesores10,
+  };
+  const asesorExternoSeleccionado = (() => {
+    const orden = [
+      ultimoExterno,
+      ...Object.keys(opcionesExternos).filter((k) => k !== ultimoExterno),
+    ].filter(Boolean);
+    for (const campo of orden) {
+      if (!filtros[campo]) continue;
+      const opcion = opcionesExternos[campo].find(
+        (u) => u.value === filtros[campo],
+      );
+      if (opcion) return opcion;
+    }
+    return null;
+  })();
+
   console.log(usuarios);
 
   const handlerLoadUsuariosInternos = async () => {
@@ -257,7 +282,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
     }),
   };
 
-  const filterFieldWrapperClass = "flex flex-col w-[210px]";
+  const filterFieldWrapperClass = "flex flex-col min-w-0";
   const filterInputClass =
     "text-md border-[1px] w-full border-gray-300 text-gray-900 focus:outline-none h-[35px] rounded-md px-2";
 
@@ -567,11 +592,9 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
             <p className="text-lg pl-3 font-semibold">Consulta avanzada</p>
           </div>
 
-          <div className="flex flex-col gap-3 items-center justify-between pl-14 pr-14 pt-5 pb-8 rounded-b-3xl border-l border-r border-b border-gray-200 h-auto">
-            <div className="flex flex-row gap-3 items-center w-full">
-              <div
-                className={`flex flex-row gap-3 ${isCollapsed ? "flex-nowrap" : "flex-wrap"}`}
-              >
+          <div className="px-4 md:px-8 pt-5 pb-8 rounded-b-3xl border-l border-r border-b border-gray-200 h-auto">
+            {/* Una sola grilla: máximo 5 campos por fila, sin desbordar la caja */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-x-4 gap-y-4 w-full items-end">
                 <div className={filterFieldWrapperClass}>
                   <label
                     htmlFor="fechagendesde"
@@ -665,6 +688,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                       ) || null
                     }
                     onChange={(selectedOption, meta) => {
+                      setUltimoExterno(meta.name);
                       setFiltros((prev) => ({
                         ...prev,
                         [meta.name]: selectedOption ? selectedOption.value : "",
@@ -695,6 +719,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                       ) || null
                     }
                     onChange={(selectedOption, meta) => {
+                      setUltimoExterno(meta.name);
                       setFiltros((prev) => ({
                         ...prev,
                         [meta.name]: selectedOption ? selectedOption.value : "",
@@ -725,6 +750,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                       ) || null
                     }
                     onChange={(selectedOption, meta) => {
+                      setUltimoExterno(meta.name);
                       setFiltros((prev) => ({
                         ...prev,
                         [meta.name]: selectedOption ? selectedOption.value : "",
@@ -751,6 +777,7 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                       null
                     }
                     onChange={(selectedOption, meta) => {
+                      setUltimoExterno(meta.name);
                       setFiltros((prev) => ({
                         ...prev,
                         [meta.name]: selectedOption ? selectedOption.value : "",
@@ -761,13 +788,32 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                     placeholder=""
                   />
                 </div>
-              </div>
-            </div>
 
-            <div className="flex flex-row gap-3 items-center w-full mt-2">
-              <div
-                className={`flex flex-row gap-3 ${isCollapsed ? "flex-nowrap" : "flex-wrap"}`}
-              >
+                {asesorExternoSeleccionado && (
+                  <div className={filterFieldWrapperClass}>
+                    <label
+                      htmlFor="fecha_vinculacion_asesor"
+                      className="text-sm text-gray-700"
+                    >
+                      Fecha Vinc. Asesor:
+                    </label>
+                    <input
+                      type="date"
+                      id="fecha_vinculacion_asesor"
+                      name="fecha_vinculacion_asesor"
+                      className={`${filterInputClass} bg-gray-100 cursor-not-allowed`}
+                      value={asesorExternoSeleccionado.fecha_vinculacion || ""}
+                      title={
+                        asesorExternoSeleccionado.fecha_vinculacion
+                          ? undefined
+                          : "El asesor no tiene fecha de vinculación registrada"
+                      }
+                      readOnly
+                      disabled
+                    />
+                  </div>
+                )}
+
                 <div className={filterFieldWrapperClass}>
                   <label
                     htmlFor="usuario_interno"
@@ -862,14 +908,13 @@ export const Pagos = ({ loading, setLoading, isCollapsed }) => {
                   <BtnGeneral
                     id={"btnConsultarLiquidacion"}
                     className={
-                      "bg-lime-9000 text-white px-10 h-[35px] rounded hover:bg-lime-600 transition duration-300 ease-in-out"
+                      "w-full bg-lime-9000 text-white px-10 h-[35px] rounded hover:bg-lime-600 transition duration-300 ease-in-out"
                     }
                     funct={handlerLoadLiquidaciones}
                   >
                     <span>Consultar</span>
                   </BtnGeneral>
                 </div>
-              </div>
             </div>
           </div>
         </section>

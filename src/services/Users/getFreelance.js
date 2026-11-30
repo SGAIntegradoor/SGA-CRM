@@ -1,4 +1,5 @@
 import axios from "axios";
+import { soloFecha } from "../../utils/fechas";
 
 export const getFreelances = async () => {
   try {
@@ -14,6 +15,7 @@ export const getFreelances = async () => {
     return data.map((freelance) => ({
       value: freelance.id_usuario,
       label: freelance.nombre_completo_freelance,
+      fecha_vinculacion: soloFecha(freelance.usu_fch_creacion),
     }));;
 
   } catch (error) {

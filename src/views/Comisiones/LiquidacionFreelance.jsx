@@ -887,6 +887,30 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   isDisabled={!enableAsesorPrincipiante}
                 />
               </div>
+              {selectedAdvisorOption && (
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="fecha_vinculacion_asesor"
+                    className="text-sm"
+                  >
+                    Fecha Vinc. Asesor:
+                  </label>
+                  <input
+                    type="date"
+                    id="fecha_vinculacion_asesor"
+                    name="fecha_vinculacion_asesor"
+                    className="text-md border-[1px] w-full border-gray-300 text-gray-900 bg-gray-100 cursor-not-allowed focus:outline-none h-[35px] rounded-md p-2"
+                    value={selectedAdvisorOption.fecha_vinculacion || ""}
+                    title={
+                      selectedAdvisorOption.fecha_vinculacion
+                        ? undefined
+                        : "El asesor no tiene fecha de vinculación registrada"
+                    }
+                    readOnly
+                    disabled
+                  />
+                </div>
+              )}
               <div className="flex flex-col">
                 <label htmlFor="aseguradora" className="text-sm">
                   Compañia:
