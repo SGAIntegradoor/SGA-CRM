@@ -1134,18 +1134,23 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
               <>
                 <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-sm text-gray-700">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div>
-                      <span className="text-xs text-gray-500">
-                        SMMLV vigente:
-                      </span>{" "}
-                      <strong>{formatCOP(smmlv)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-xs text-gray-500">
-                        Tope 75% (8xSMMLV):
-                      </span>{" "}
-                      <strong>{formatCOP(smmlv * 8)}</strong>
-                    </div>
+                    {/* SMMLV y tope 75% solo aplican al freelance, no al principiante (5% fijo) */}
+                    {advisorType !== "asesorPrincipiante" && (
+                      <>
+                        <div>
+                          <span className="text-xs text-gray-500">
+                            SMMLV vigente:
+                          </span>{" "}
+                          <strong>{formatCOP(smmlv)}</strong>
+                        </div>
+                        <div>
+                          <span className="text-xs text-gray-500">
+                            Tope 75% (8xSMMLV):
+                          </span>{" "}
+                          <strong>{formatCOP(smmlv * 8)}</strong>
+                        </div>
+                      </>
+                    )}
                     <div>
                       <span className="text-xs text-gray-500">
                         % participacion:

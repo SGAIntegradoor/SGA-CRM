@@ -985,26 +985,32 @@ const ModalLiquidacionesFreelance = ({
 
             {/* Parametros globales */}
             <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-gray-500">SMMLV vigente</span>
-                <input
-                  type="text"
-                  className="h-[36px] rounded border border-gray-300 bg-gray-100 px-3 text-sm"
-                  value={formatCOP(smmlv)}
-                  disabled
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-gray-500">
-                  Tope para 75% (8 x SMMLV)
-                </span>
-                <input
-                  type="text"
-                  className="h-[36px] rounded border border-gray-300 bg-gray-100 px-3 text-sm"
-                  value={formatCOP(smmlv * 8)}
-                  disabled
-                />
-              </div>
+              {/* SMMLV y tope 75% solo definen el % del freelance; al
+                  principiante (5% fijo) no le aplican */}
+              {!comisionEstatica && (
+                <>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500">SMMLV vigente</span>
+                    <input
+                      type="text"
+                      className="h-[36px] rounded border border-gray-300 bg-gray-100 px-3 text-sm"
+                      value={formatCOP(smmlv)}
+                      disabled
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500">
+                      Tope para 75% (8 x SMMLV)
+                    </span>
+                    <input
+                      type="text"
+                      className="h-[36px] rounded border border-gray-300 bg-gray-100 px-3 text-sm"
+                      value={formatCOP(smmlv * 8)}
+                      disabled
+                    />
+                  </div>
+                </>
+              )}
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-gray-500"># negocios nuevos</span>
                 <input
