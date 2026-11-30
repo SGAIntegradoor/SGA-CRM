@@ -172,7 +172,8 @@ const getBaseForCommission = (row, aplica_sobre) => {
  * Porcentaje de participacion del actor (% freelance):
  * - freelance: se usa participationPct global (70/75)
  * - asesorGanador: 8% nueva, 6% renovacion
- * - asesorPrincipiante: 5% solo nueva
+ * - asesorPrincipiante: 5% fijo solo nueva, sobre la prima neta y sin
+ *   impuesto de aseguradora (ver getTaxRate y buildFreelanceRow)
  * - asesor10: 10% nueva
  */
 const getActorParticipationPct = (unitRole, row, globalPct) => {
@@ -193,10 +194,15 @@ const getActorParticipationPct = (unitRole, row, globalPct) => {
 /**
  * Tasa de impuesto aseguradora segun tipo de asesor:
  * - freelance / ganador: 12%
- * - asesor10: 0%
+ * - asesor10 / asesorPrincipiante: 0%
  */
 const getTaxRate = (unitRole) =>
-  unitRole === "asesor10" ? 0 : DEFAULT_TAX_RATE;
+  unitRole === "asesor10" || unitRole === "asesorPrincipiante"
+    ? 0
+    : DEFAULT_TAX_RATE;
+
+/** Asesor Principiante: % estatico (5% de la prima neta), no se edita */
+const isComisionEstatica = (unitRole) => unitRole === "asesorPrincipiante";
 
 const buildFreelanceRow = (row, index, unitRole, participationPctDefault) => {
   const { gaCommissionPct: resolvedGAPct, aplica_sobre: resolvedAplicaSobre } =
@@ -209,8 +215,10 @@ const buildFreelanceRow = (row, index, unitRole, participationPctDefault) => {
       row.prima_neta_raw ?? row.prima_neta ?? row.prima_sin_iva_asistencia ?? 0,
     ),
   );
-  const base =
-    row.valor_prima_sin_iva != null
+  // Principiante: siempre sobre la prima neta, sin importar aplica_sobre
+  const base = isComisionEstatica(unitRole)
+    ? primaSinIva
+    : row.valor_prima_sin_iva != null
       ? Math.round(toNumberCOP(row.valor_prima_sin_iva))
       : getBaseForCommission(row, aplica_sobre);
 
@@ -364,6 +372,7 @@ const ModalLiquidacionesFreelance = ({
 
   const effectiveUnitRole =
     context.unitRole || detectedUnit.unitRole || "freelance";
+  const comisionEstatica = isComisionEstatica(effectiveUnitRole);
   // Encabezado de % y comisión del actor que no es freelance
   const actorUnidadLabel =
     {
@@ -792,6 +801,8 @@ const ModalLiquidacionesFreelance = ({
                       onChange={(e) =>
                         handleRowGAChange(row.modal_row_id, e.target.value)
                       }
+                      readOnly={comisionEstatica}
+                      title={comisionEstatica ? "Porcentaje fijo" : undefined}
                     />
                     <span className="text-gray-500">%</span>
                   </div>
@@ -819,6 +830,8 @@ const ModalLiquidacionesFreelance = ({
                           e.target.value,
                         )
                       }
+                      readOnly={comisionEstatica}
+                      title={comisionEstatica ? "Porcentaje fijo" : undefined}
                     />
                     <span className="text-gray-500">%</span>
                   </div>
