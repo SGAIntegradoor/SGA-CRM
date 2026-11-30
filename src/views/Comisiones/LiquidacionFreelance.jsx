@@ -750,7 +750,9 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
           </div>
 
           <div className="flex flex-col gap-3 items-center justify-between pl-4 pr-4 md:pl-6 md:pr-6 xl:pl-6 xl:pr-6 pt-5 pb-8 rounded-b-3xl border-l border-r border-b border-gray-200 h-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 w-full">
+            {/* Una sola grilla continua de máximo 5 campos por fila: los campos
+                que aparecen/desaparecen (Fecha Vinc. Asesor) corren a los demás */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-x-3 gap-y-4 w-full items-end">
               <div className="flex flex-col">
                 <label htmlFor="unidadnegocio" className="text-sm">
                   Unidad de negocio:
@@ -937,9 +939,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   isClearable
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 w-full mt-2">
               <div className="flex flex-col">
                 <label htmlFor="ramo" className="text-sm">
                   Ramo:
@@ -1043,9 +1043,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   }
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 w-full mt-2">
               <div className="flex flex-col">
                 <label htmlFor="consultafecha" className="text-sm">
                   Consulta de fecha:
@@ -1151,9 +1149,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   isClearable
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 w-full mt-2 items-end">
               <div className="flex flex-col">
                 <label htmlFor="estadocartera" className="text-sm">
                   Estado cartera:
@@ -1180,26 +1176,24 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                   isClearable
                 />
               </div>
-              <div className="flex flex-col xl:col-span-2">
-                <div className="flex flex-row gap-3 mt-5 xl:mt-0">
+              <div className="flex flex-col">
+                <div className="flex flex-row gap-3">
                   <BtnGeneral
                     id="btnConsultarFreelance"
-                    className="bg-lime-9000 text-white px-10 h-[35px] m-[2px] rounded hover:bg-lime-600 transition duration-300 ease-in-out"
+                    className="flex-1 bg-lime-9000 text-white px-3 h-[35px] rounded hover:bg-lime-600 transition duration-300 ease-in-out"
                     funct={handlerLoadPolizasFreelance}
                   >
                     <span>Consultar</span>
                   </BtnGeneral>
                   <BtnGeneral
                     id="btnLimpiarFreelance"
-                    className="bg-black text-white px-10 h-[35px] m-[2px] rounded hover:bg-gray-700 transition duration-300 ease-in-out"
+                    className="flex-1 bg-black text-white px-3 h-[35px] rounded hover:bg-gray-700 transition duration-300 ease-in-out"
                     funct={cleanTableAndFilters}
                   >
                     <span>Limpiar</span>
                   </BtnGeneral>
                 </div>
               </div>
-              <div className="hidden xl:block" />
-              <div className="hidden xl:block" />
             </div>
           </div>
         </section>
