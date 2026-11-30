@@ -180,9 +180,11 @@ const getActorParticipationPct = (unitRole, row, globalPct) => {
   return globalPct;
 };
 
-/** Tasa impuesto: freelance/ganador=12%, asesor10=0% */
+/** Tasa impuesto: freelance/ganador=12%, asesor10 y principiante=0% */
 const getTaxRate = (unitRole) =>
-  unitRole === "asesor10" ? 0 : DEFAULT_TAX_RATE;
+  unitRole === "asesor10" || unitRole === "asesorPrincipiante"
+    ? 0
+    : DEFAULT_TAX_RATE;
 
 const getDefaultParticipationPct = (rows = [], thresholdPrima = 0) => {
   const totalPrima = rows.reduce(
@@ -524,17 +526,23 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
           ? rawSum
           : toNumberCOP(row.prima_sin_iva_asistencia ?? row.prima_sin_iva_num ?? 0),
       );
-      const base = getBaseForCommission(row, aplica_sobre) || primaSinIva;
+      // Principiante: 5% fijo sobre la prima neta, sin importar aplica_sobre
+      const esPrincipiante = role === "asesorPrincipiante";
+      const base = esPrincipiante
+        ? Math.round(primaNetaRaw)
+        : getBaseForCommission(row, aplica_sobre) || primaSinIva;
 
       const comisionGA = Math.round((base * gaPct) / 100);
       const impuestos = Math.round((comisionGA * taxRate) / 100);
       const comisionNeta = comisionGA - impuestos;
 
       const savedActorPct = Number(row.porcentaje_comision_pct ?? row.participation_pct ?? 0);
-      const defaultActorPct = savedActorPct > 0
+      const defaultActorPct = savedActorPct > 0 && !esPrincipiante
         ? savedActorPct
         : getActorParticipationPct(role, row, defaultParticipationPct);
-      const actorPct = overrides?.actor_pct ?? defaultActorPct;
+      const actorPct = esPrincipiante
+        ? defaultActorPct
+        : overrides?.actor_pct ?? defaultActorPct;
       const totalComision = Math.round((comisionNeta * actorPct) / 100);
 
       return {
@@ -783,7 +791,11 @@ export const RetomaLiquidacion = ({ setLoading, loading, variant = "sga" }) => {
     const role = advisorType || "freelance";
     const { gaCommissionPct: resolvedGA, aplica_sobre } = resolveGACommission(row);
     const gaCommissionPct = (role === "asesorGanador" || role === "asesorPrincipiante" || role === "asesor10") ? 100 : resolvedGA;
-    const base = getBaseForCommission(row, aplica_sobre);
+    // Principiante: 5% fijo sobre la prima neta, sin importar aplica_sobre
+    const base =
+      role === "asesorPrincipiante"
+        ? Math.round(toNumberCOP(row.prima_neta_raw ?? row.prima_neta ?? 0))
+        : getBaseForCommission(row, aplica_sobre);
     const comisionGA = Math.round((base * gaCommissionPct) / 100);
     const taxRate = getTaxRate(role);
     const impuestos = Math.round((comisionGA * taxRate) / 100);
