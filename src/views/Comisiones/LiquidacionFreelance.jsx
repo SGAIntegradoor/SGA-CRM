@@ -895,7 +895,7 @@ export const LiquidacionFreelance = ({ setLoading, loading }) => {
                     htmlFor="fecha_vinculacion_asesor"
                     className="text-sm"
                   >
-                    Fecha Vinc. Asesor:
+                    Fecha Vinculación Asesor:
                   </label>
                   <input
                     type="date"
